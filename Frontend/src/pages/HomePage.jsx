@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Play, ShieldCheck, CheckCircle2, Calendar, MapPin } from 'lucide-react';
 import Navbar from '../components/Navbar';
@@ -7,7 +7,7 @@ import UpcomingTrialBanner from '../components/UpcomingTrialBanner';
 import VideoShowcase from '../components/VideoShowcase';
 import WorkspaceCta from '../components/WorkspaceCta';
 import Footer from '../components/Footer';
-import { ROLES, FEATURED_ATHLETE, UPCOMING_TRIAL } from '../data/landingData';
+import { ROLES, FEATURED_ATHLETE } from '../data/landingData';
 import { loginUser, registerUser } from '../api/authApi';
 
 export default function HomePage() {
@@ -19,14 +19,13 @@ export default function HomePage() {
 
   const [loginOpen, setLoginOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
-  const [authUser, setAuthUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('talentflow_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [authUser, setAuthUser] = useState(null);
+
+  useEffect(() => {
+    localStorage.removeItem('talentflow_token');
+    localStorage.removeItem('talentflow_user');
+    setAuthUser(null);
+  }, []);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -108,16 +107,7 @@ export default function HomePage() {
           }
         />
 
-        <UpcomingTrialBanner
-          onViewTrials={() =>
-            setModalContent({
-              title: UPCOMING_TRIAL.eyebrow,
-              subtitle: UPCOMING_TRIAL.details,
-              badge: 'Active Trial',
-              body: 'Regional football scouting showcase hosted in London, UK. Shortlisted strikers, midfielders, and wingers are eligible for direct trial invitation.',
-            })
-          }
-        />
+        <UpcomingTrialBanner />
 
         <VideoShowcase
           onSelectVideo={(video) => setSelectedVideo(video)}

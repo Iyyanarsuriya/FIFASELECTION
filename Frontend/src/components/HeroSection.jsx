@@ -1,5 +1,5 @@
-import { ScanSearch, Users, Globe, ArrowUpRight, Sparkles } from 'lucide-react';
-import { FEATURED_ATHLETE, HERO_STATS } from '../data/landingData';
+import { ScanSearch, Users, Globe, ArrowUpRight, Sparkles, ShieldCheck, Video, Compass } from 'lucide-react';
+import { FEATURED_ATHLETE } from '../data/landingData';
 
 export default function HeroSection({ onExploreAthletes, onCycleRole, onInspectAthlete }) {
   return (
@@ -58,20 +58,30 @@ export default function HeroSection({ onExploreAthletes, onCycleRole, onInspectA
               </button>
             </div>
 
-            <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-              {HERO_STATS.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="bg-white/90 border border-slate-200/80 rounded-2xl px-4 py-3.5 shadow-xs"
-                >
-                  <div className="text-[22px] font-extrabold tracking-tight text-slate-950">
-                    {stat.value}
-                  </div>
-                  <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    {stat.label}
-                  </div>
+            <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="bg-white/90 border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+                <ShieldCheck className="w-4 h-4 text-[#0B6B46] mb-2" />
+                <div className="text-xs font-bold text-slate-900">Verified Profiles</div>
+                <div className="mt-0.5 text-[11px] text-slate-500">
+                  Standardized player bio, height &amp; birth records
                 </div>
-              ))}
+              </div>
+
+              <div className="bg-white/90 border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+                <Video className="w-4 h-4 text-[#0B6B46] mb-2" />
+                <div className="text-xs font-bold text-slate-900">Match Reels</div>
+                <div className="mt-0.5 text-[11px] text-slate-500">
+                  Position-focused dribbling, passing &amp; finishing clips
+                </div>
+              </div>
+
+              <div className="bg-white/90 border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+                <Compass className="w-4 h-4 text-[#0B6B46] mb-2" />
+                <div className="text-xs font-bold text-slate-900">Campaign Tracking</div>
+                <div className="mt-0.5 text-[11px] text-slate-500">
+                  Country &amp; date-organized scouting campaigns
+                </div>
+              </div>
             </div>
           </div>
 
