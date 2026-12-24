@@ -393,9 +393,10 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="md:hidden inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium px-3 py-2 rounded-xl shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium px-3.5 py-2 rounded-xl shadow-sm transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
+              <span>Logout</span>
             </button>
           </div>
         </header>
