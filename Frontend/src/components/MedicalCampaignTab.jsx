@@ -279,19 +279,73 @@ export default function MedicalCampaignTab({
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {MEDICAL_SECTIONS.map((section) => (
-            <div
-              key={section.title}
-              className="border border-slate-200/80 rounded-2xl p-4 bg-[#FAFBFB]"
-            >
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B6B46] mb-3">
-                {section.title}
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            {MEDICAL_SECTIONS.slice(0, 2).map((section, idx) => (
+              <div
+                key={section.title}
+                className={`${
+                  idx === 0 ? 'lg:col-span-4' : 'lg:col-span-8'
+                } border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]`}
+              >
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
+                  {section.title}
+                </h3>
+                <div
+                  className={`grid gap-2.5 ${
+                    idx === 0 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-5'
+                  }`}
+                >
+                  {section.fields.map((f) => (
+                    <div key={f.key}>
+                      <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
+                        {f.label}
+                      </label>
+                      <input
+                        type="text"
+                        value={fields[f.key]}
+                        onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                        placeholder="—"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
+              {MEDICAL_SECTIONS[2].title}
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+              {MEDICAL_SECTIONS[2].fields.map((f) => (
+                <div key={f.key}>
+                  <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
+                    {f.label}
+                  </label>
+                  <input
+                    type="text"
+                    value={fields[f.key]}
+                    onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                    placeholder="—"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div className="lg:col-span-4 border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
+                {MEDICAL_SECTIONS[3].title}
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                {section.fields.map((f) => (
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5">
+                {MEDICAL_SECTIONS[3].fields.map((f) => (
                   <div key={f.key}>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
                       {f.label}
                     </label>
                     <input
@@ -299,15 +353,59 @@ export default function MedicalCampaignTab({
                       value={fields[f.key]}
                       onChange={(e) => handleFieldChange(f.key, e.target.value)}
                       placeholder="—"
-                      className="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                     />
                   </div>
                 ))}
               </div>
             </div>
-          ))}
 
-          <div className="flex justify-end">
+            <div className="lg:col-span-4 border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
+                {MEDICAL_SECTIONS[4].title}
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5">
+                {MEDICAL_SECTIONS[4].fields.map((f) => (
+                  <div key={f.key}>
+                    <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
+                      {f.label}
+                    </label>
+                    <input
+                      type="text"
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      placeholder="—"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
+                {MEDICAL_SECTIONS[5].title}
+              </h3>
+              <div className="grid grid-cols-3 lg:grid-cols-2 gap-2.5">
+                {MEDICAL_SECTIONS[5].fields.map((f) => (
+                  <div key={f.key}>
+                    <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
+                      {f.label}
+                    </label>
+                    <input
+                      type="text"
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      placeholder="—"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-1">
             <button
               type="submit"
               disabled={saving}
