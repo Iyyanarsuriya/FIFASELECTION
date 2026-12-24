@@ -74,3 +74,52 @@ export async function getPlayers(_req, res) {
     return res.status(500).json({ message: error.message || 'Failed to fetch players.' });
   }
 }
+
+export async function updatePlayer(req, res) {
+  try {
+    const player = await Player.findByPk(req.params.id);
+    if (!player) {
+      return res.status(404).json({ message: 'Player not found.' });
+    }
+
+    const {
+      surnameFirstNameDobKey: customKey,
+      surname,
+      firstName,
+      dateOfBirth,
+      countryOfBirth,
+      sex,
+      height,
+      emailAddress,
+      telephone,
+      postalAddress,
+      creationUpdateDate,
+    } = req.body;
+
+    const cleanSurname = (surname ?? player.surname).trim();
+    const cleanFirstName = (firstName ?? player.firstName).trim();
+    const nextDob = dateOfBirth !== undefined ? dateOfBirth : player.dateOfBirth;
+
+    await player.update({
+      surnameFirstNameDobKey:
+        customKey?.trim() || formatDobKey(cleanSurname, cleanFirstName, nextDob),
+      surname: cleanSurname,
+      firstName: cleanFirstName,
+      dateOfBirth: nextDob || null,
+      countryOfBirth:
+        countryOfBirth !== undefined ? countryOfBirth?.trim() || null : player.countryOfBirth,
+      sex: sex !== undefined ? sex || null : player.sex,
+      height: height !== undefined ? (height ? Number(height) : null) : player.height,
+      emailAddress:
+        emailAddress !== undefined ? emailAddress?.trim() || null : player.emailAddress,
+      telephone: telephone !== undefined ? telephone?.trim() || null : player.telephone,
+      postalAddress:
+        postalAddress !== undefined ? postalAddress?.trim() || null : player.postalAddress,
+      creationUpdateDate: creationUpdateDate || new Date().toISOString().slice(0, 10),
+    });
+
+    return res.status(200).json({ player });
+  } catch (error) {
+    return res.status(500).json({ message: error.message || 'Failed to update player.' });
+  }
+}
