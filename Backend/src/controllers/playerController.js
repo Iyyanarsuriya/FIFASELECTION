@@ -18,6 +18,7 @@ function generateIdNo() {
 export async function createPlayer(req, res) {
   try {
     const {
+      surnameFirstNameDobKey: customKey,
       surname,
       firstName,
       dateOfBirth,
@@ -27,6 +28,8 @@ export async function createPlayer(req, res) {
       emailAddress,
       telephone,
       postalAddress,
+      creationUpdateDate: customCreationDate,
+      idNo: customIdNo,
     } = req.body;
 
     if (!surname || !firstName) {
@@ -35,9 +38,10 @@ export async function createPlayer(req, res) {
 
     const cleanSurname = surname.trim();
     const cleanFirstName = firstName.trim();
-    const surnameFirstNameDobKey = formatDobKey(cleanSurname, cleanFirstName, dateOfBirth);
-    const creationUpdateDate = new Date().toISOString().slice(0, 10);
-    const idNo = generateIdNo();
+    const surnameFirstNameDobKey =
+      customKey?.trim() || formatDobKey(cleanSurname, cleanFirstName, dateOfBirth);
+    const creationUpdateDate = customCreationDate || new Date().toISOString().slice(0, 10);
+    const idNo = customIdNo?.trim() || generateIdNo();
 
     const player = await Player.create({
       surnameFirstNameDobKey,

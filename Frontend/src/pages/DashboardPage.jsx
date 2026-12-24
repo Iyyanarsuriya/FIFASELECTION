@@ -17,10 +17,19 @@ import { fetchUsers, registerUser } from '../api/authApi';
 import { fetchPlayers, createPlayer } from '../api/playerApi';
 
 function formatDobKey(surname, firstName, isoDate) {
-  if (!surname || !firstName || !isoDate) return '';
+  if (!surname && !firstName) return '';
+  if (!isoDate) return `${surname.toUpperCase()} ${firstName}`.trim();
   const [yyyy, mm, dd] = isoDate.split('-');
-  if (!yyyy || !mm || !dd) return `${surname} ${firstName}`;
-  return `${surname.toUpperCase()} ${firstName} ${dd}/${mm}/${yyyy}`;
+  if (!yyyy || !mm || !dd) return `${surname.toUpperCase()} ${firstName}`.trim();
+  return `${surname.toUpperCase()} ${firstName} ${dd}/${mm}/${yyyy}`.trim();
+}
+
+function generateIdNoPreview() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}_${pad(now.getMonth() + 1)}_${pad(now.getDate())}_${pad(
+    now.getHours()
+  )}_${pad(now.getMinutes())}_${pad(now.getSeconds())}`;
 }
 
 export default function DashboardPage() {
@@ -54,8 +63,8 @@ export default function DashboardPage() {
   const [adminError, setAdminError] = useState('');
   const [adminSuccess, setAdminSuccess] = useState('');
 
-  // Player creation modal state
-  const [playerModalOpen, setPlayerModalOpen] = useState(false);
+  // Player creation inline form state
+  const [showPlayerForm, setShowPlayerForm] = useState(true);
   const [playerSurname, setPlayerSurname] = useState('');
   const [playerFirstName, setPlayerFirstName] = useState('');
   const [playerDob, setPlayerDob] = useState('');
@@ -65,6 +74,10 @@ export default function DashboardPage() {
   const [playerEmail, setPlayerEmail] = useState('');
   const [playerTelephone, setPlayerTelephone] = useState('');
   const [playerPostalAddress, setPlayerPostalAddress] = useState('');
+  const [playerCreationDate, setPlayerCreationDate] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  );
+  const [playerIdNo, setPlayerIdNo] = useState(() => generateIdNoPreview());
   const [creatingPlayer, setCreatingPlayer] = useState(false);
   const [playerError, setPlayerError] = useState('');
   const [playerSuccess, setPlayerSuccess] = useState('');
@@ -105,10 +118,13 @@ export default function DashboardPage() {
     setAdminModalOpen(true);
   };
 
-  const openPlayerModal = () => {
+  const openPlayerForm = () => {
+    setActiveTab('players');
     setPlayerError('');
     setPlayerSuccess('');
-    setPlayerModalOpen(true);
+    setPlayerCreationDate(new Date().toISOString().slice(0, 10));
+    setPlayerIdNo(generateIdNoPreview());
+    setShowPlayerForm(true);
   };
 
   const handleCreateAdmin = async (e) => {
@@ -167,6 +183,11 @@ export default function DashboardPage() {
 
     try {
       const res = await createPlayer({
+        surnameFirstNameDobKey: formatDobKey(
+          playerSurname.trim(),
+          playerFirstName.trim(),
+          playerDob
+        ),
         surname: playerSurname.trim(),
         firstName: playerFirstName.trim(),
         dateOfBirth: playerDob || null,
@@ -176,6 +197,8 @@ export default function DashboardPage() {
         emailAddress: playerEmail.trim() || null,
         telephone: playerTelephone.trim() || null,
         postalAddress: playerPostalAddress.trim() || null,
+        creationUpdateDate: playerCreationDate || null,
+        idNo: playerIdNo || null,
       });
 
       setPlayerSuccess(
@@ -190,7 +213,8 @@ export default function DashboardPage() {
       setPlayerEmail('');
       setPlayerTelephone('');
       setPlayerPostalAddress('');
-      setPlayerModalOpen(false);
+      setPlayerCreationDate(new Date().toISOString().slice(0, 10));
+      setPlayerIdNo(generateIdNoPreview());
       loadDashboardData();
     } catch (err) {
       setPlayerError(
@@ -420,7 +444,7 @@ export default function DashboardPage() {
                   <h2 className="text-base font-bold text-slate-950">Player Profiles</h2>
                   <button
                     type="button"
-                    onClick={openPlayerModal}
+                    onClick={openPlayerForm}
                     aria-label="Add Player"
                     className="inline-flex items-center justify-center w-9 h-9 bg-[#0C5F42] hover:bg-[#094D35] text-white rounded-xl shadow-sm transition-colors cursor-pointer"
                   >
@@ -431,33 +455,237 @@ export default function DashboardPage() {
               </div>
             </>
           ) : activeTab === 'players' ? (
-            <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-base font-bold text-slate-950">Players</h2>
-                  <span className="text-xs font-semibold text-[#0B6B46] bg-emerald-50 px-2.5 py-1 rounded-full">
-                    {players.length} Players
-                  </span>
-                </div>
+            <div className="space-y-6">
+              {showPlayerForm && (
+                <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-6 sm:p-8">
+                  <div className="flex items-start justify-between gap-4 mb-6">
+                    <div>
+                      <h2 className="text-xl font-bold text-slate-950">Create New Player</h2>
+                      <p className="text-sm text-slate-500 mt-1">
+                        Condensed Key, Creation Date, and ID No. are generated automatically.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowPlayerForm(false)}
+                      className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
 
-                <button
-                  type="button"
-                  onClick={openPlayerModal}
-                  aria-label="Add Player"
-                  className="inline-flex items-center justify-center w-9 h-9 bg-[#0C5F42] hover:bg-[#094D35] text-white rounded-xl shadow-sm transition-colors cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
+                  {playerError && (
+                    <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
+                      {playerError}
+                    </div>
+                  )}
 
-              {playerSuccess && (
-                <div className="mx-6 mt-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-medium text-[#0B6B46] flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{playerSuccess}</span>
+                  <form onSubmit={handleCreatePlayer} className="space-y-5">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Surname First Name Date of Birth Key (Condensed Key)
+                      </label>
+                      <input
+                        type="text"
+                        readOnly
+                        value={formatDobKey(playerSurname.trim(), playerFirstName.trim(), playerDob)}
+                        placeholder="Auto-generated (e.g. BORA Yesilkaynak 02/07/1968)"
+                        className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 text-slate-600 focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Surname
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={playerSurname}
+                          onChange={(e) => setPlayerSurname(e.target.value)}
+                          placeholder="BORA"
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          First Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={playerFirstName}
+                          onChange={(e) => setPlayerFirstName(e.target.value)}
+                          placeholder="Yesilkaynak"
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Date of Birth
+                        </label>
+                        <input
+                          type="date"
+                          value={playerDob}
+                          onChange={(e) => setPlayerDob(e.target.value)}
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Country of Birth
+                        </label>
+                        <input
+                          type="text"
+                          value={playerCountry}
+                          onChange={(e) => setPlayerCountry(e.target.value)}
+                          placeholder="Venezuela"
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Sex
+                        </label>
+                        <select
+                          value={playerSex}
+                          onChange={(e) => setPlayerSex(e.target.value)}
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        >
+                          <option value="M">M</option>
+                          <option value="F">F</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Height (m)
+                        </label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0.50"
+                          max="2.50"
+                          value={playerHeight}
+                          onChange={(e) => setPlayerHeight(e.target.value)}
+                          placeholder="1.75"
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Email Address
+                        </label>
+                        <input
+                          type="email"
+                          value={playerEmail}
+                          onChange={(e) => setPlayerEmail(e.target.value)}
+                          placeholder="player@gmail.com"
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Telephone
+                        </label>
+                        <input
+                          type="text"
+                          value={playerTelephone}
+                          onChange={(e) => setPlayerTelephone(e.target.value)}
+                          placeholder="(77) 414-6222"
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Postal Address
+                        </label>
+                        <input
+                          type="text"
+                          value={playerPostalAddress}
+                          onChange={(e) => setPlayerPostalAddress(e.target.value)}
+                          placeholder="Street, City"
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Creation/Update Date
+                        </label>
+                        <input
+                          type="date"
+                          value={playerCreationDate}
+                          onChange={(e) => setPlayerCreationDate(e.target.value)}
+                          className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          ID No. (Unique Identification)
+                        </label>
+                        <input
+                          type="text"
+                          readOnly
+                          value={playerIdNo}
+                          className="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-200 rounded-xl bg-slate-50 text-slate-600 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-2 flex items-center justify-end gap-3">
+                      <button
+                        type="submit"
+                        disabled={creatingPlayer}
+                        className="inline-flex items-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>{creatingPlayer ? 'Saving...' : 'Create Player'}</span>
+                      </button>
+                    </div>
+                  </form>
                 </div>
               )}
 
-              {renderPlayersTable()}
+              <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-base font-bold text-slate-950">Players</h2>
+                    <span className="text-xs font-semibold text-[#0B6B46] bg-emerald-50 px-2.5 py-1 rounded-full">
+                      {players.length} Players
+                    </span>
+                  </div>
+
+                  {!showPlayerForm && (
+                    <button
+                      type="button"
+                      onClick={openPlayerForm}
+                      aria-label="Add Player"
+                      className="inline-flex items-center justify-center w-9 h-9 bg-[#0C5F42] hover:bg-[#094D35] text-white rounded-xl shadow-sm transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                {playerSuccess && (
+                  <div className="mx-6 mt-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-medium text-[#0B6B46] flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{playerSuccess}</span>
+                  </div>
+                )}
+
+                {renderPlayersTable()}
+              </div>
             </div>
           ) : (
             <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
@@ -540,189 +768,6 @@ export default function DashboardPage() {
           )}
         </main>
       </div>
-
-      {/* Create Player Modal */}
-      {playerModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setPlayerModalOpen(false)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-xl font-bold text-slate-950">Create New Player</h2>
-                <p className="text-sm text-slate-500 mt-1">
-                  Condensed Key, Creation Date, and ID No. are generated automatically.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPlayerModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {playerError && (
-              <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
-                {playerError}
-              </div>
-            )}
-
-            <form onSubmit={handleCreatePlayer} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Surname
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={playerSurname}
-                    onChange={(e) => setPlayerSurname(e.target.value)}
-                    placeholder="BORA"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    First Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={playerFirstName}
-                    onChange={(e) => setPlayerFirstName(e.target.value)}
-                    placeholder="Yesilkaynak"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Date of Birth
-                  </label>
-                  <input
-                    type="date"
-                    value={playerDob}
-                    onChange={(e) => setPlayerDob(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Country of Birth
-                  </label>
-                  <input
-                    type="text"
-                    value={playerCountry}
-                    onChange={(e) => setPlayerCountry(e.target.value)}
-                    placeholder="Venezuela"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Sex
-                  </label>
-                  <select
-                    value={playerSex}
-                    onChange={(e) => setPlayerSex(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  >
-                    <option value="M">M</option>
-                    <option value="F">F</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Height (m)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0.50"
-                    max="2.50"
-                    value={playerHeight}
-                    onChange={(e) => setPlayerHeight(e.target.value)}
-                    placeholder="1.75"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    value={playerEmail}
-                    onChange={(e) => setPlayerEmail(e.target.value)}
-                    placeholder="player@gmail.com"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Telephone
-                  </label>
-                  <input
-                    type="text"
-                    value={playerTelephone}
-                    onChange={(e) => setPlayerTelephone(e.target.value)}
-                    placeholder="(77) 414-6222"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Postal Address
-                  </label>
-                  <input
-                    type="text"
-                    value={playerPostalAddress}
-                    onChange={(e) => setPlayerPostalAddress(e.target.value)}
-                    placeholder="Street, City"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setPlayerModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creatingPlayer}
-                  className="inline-flex items-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>{creatingPlayer ? 'Saving...' : 'Create Player'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Create Administrator Modal */}
       {adminModalOpen && (
