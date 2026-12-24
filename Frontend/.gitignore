@@ -6,7 +6,6 @@ node_modules/
 # Build outputs
 dist/
 dist-ssr/
-build/
 .vite/
 
 # Environment variables
@@ -33,9 +32,3 @@ pnpm-debug.log*
 *.sw?
 .DS_Store
 Thumbs.db
-
-# Python / Backend
-__pycache__/
-*.py[cod]
-.venv/
-venv/
