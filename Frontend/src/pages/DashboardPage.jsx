@@ -388,17 +388,6 @@ export default function DashboardPage() {
             );
           })}
         </nav>
-
-        <div className="p-4 border-t border-slate-200/70">
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Logout</span>
-          </button>
-        </div>
       </aside>
 
       {/* Main Content */}
