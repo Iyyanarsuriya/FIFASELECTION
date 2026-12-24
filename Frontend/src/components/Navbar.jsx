@@ -1,4 +1,4 @@
-import { Globe, LogIn } from 'lucide-react';
+import { Globe, LogIn, LogOut, User } from 'lucide-react';
 import { NAV_ITEMS } from '../data/landingData';
 
 export function BrandLogo() {
@@ -19,7 +19,13 @@ export function BrandLogo() {
   );
 }
 
-export default function Navbar({ activeNav, onSelectNav, onLoginClick }) {
+export default function Navbar({
+  activeNav,
+  onSelectNav,
+  authUser,
+  onLoginClick,
+  onLogoutClick,
+}) {
   return (
     <header className="sticky top-0 z-40 bg-[#F8FAF9]/90 backdrop-blur-md border-b border-slate-200/70">
       <div className="max-w-[1200px] mx-auto px-6 h-[72px] flex items-center justify-between gap-6">
@@ -54,14 +60,31 @@ export default function Navbar({ activeNav, onSelectNav, onLoginClick }) {
           })}
         </nav>
 
-        <button
-          type="button"
-          onClick={onLoginClick}
-          className="inline-flex items-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
-        >
-          <LogIn className="w-4 h-4 text-emerald-100" />
-          <span>Login</span>
-        </button>
+        {authUser ? (
+          <div className="flex items-center gap-2.5">
+            <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-[#0B6B46] text-sm font-semibold px-3.5 py-2 rounded-xl">
+              <User className="w-4 h-4" />
+              <span>{authUser.fullName}</span>
+            </div>
+            <button
+              type="button"
+              onClick={onLogoutClick}
+              className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium px-3.5 py-2 rounded-xl shadow-sm transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Logout</span>
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={onLoginClick}
+            className="inline-flex items-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
+          >
+            <LogIn className="w-4 h-4 text-emerald-100" />
+            <span>Login</span>
+          </button>
+        )}
       </div>
     </header>
   );
