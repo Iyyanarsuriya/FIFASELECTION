@@ -30,9 +30,9 @@ const User = sequelize.define(
       allowNull: false,
     },
     role: {
-      type: DataTypes.ENUM('lead_scout', 'club_coach', 'talent_director', 'player'),
+      type: DataTypes.ENUM('admin'),
       allowNull: false,
-      defaultValue: 'lead_scout',
+      defaultValue: 'admin',
     },
     clubOrOrganization: {
       type: DataTypes.STRING(150),
@@ -40,6 +40,34 @@ const User = sequelize.define(
     },
     country: {
       type: DataTypes.STRING(100),
+      allowNull: true,
+    },
+    surnameFirstNameDobKey: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    surname: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+    },
+    firstName: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+    },
+    dateOfBirth: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
+    countryOfBirth: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+    },
+    sex: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+    },
+    height: {
+      type: DataTypes.DECIMAL(4, 2),
       allowNull: true,
     },
     isActive: {

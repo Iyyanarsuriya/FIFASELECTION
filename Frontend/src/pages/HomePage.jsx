@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { X, Play, ShieldCheck, CheckCircle2, Calendar, MapPin } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import HeroSection from '../components/HeroSection';
@@ -10,6 +11,7 @@ import { ROLES, FEATURED_ATHLETE, UPCOMING_TRIAL } from '../data/landingData';
 import { loginUser, registerUser } from '../api/authApi';
 
 export default function HomePage() {
+  const navigate = useNavigate();
   const [activeNav, setActiveNav] = useState('home');
   const [currentRole, setCurrentRole] = useState(ROLES[0]);
   const [selectedVideo, setSelectedVideo] = useState(null);
@@ -29,7 +31,7 @@ export default function HomePage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [roleField, setRoleField] = useState('lead_scout');
+  const [roleField, setRoleField] = useState('admin');
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState('');
 
@@ -68,6 +70,7 @@ export default function HomePage() {
       setFullName('');
       setEmail('');
       setPassword('');
+      navigate('/dashboard');
     } catch (err) {
       const message =
         err.response?.data?.message ||
@@ -132,13 +135,7 @@ export default function HomePage() {
           currentRole={currentRole}
           onOpenDashboard={() => {
             if (authUser) {
-              setModalContent({
-                title: currentRole.workspaceTitle,
-                subtitle: `Signed in as ${authUser.fullName} (${authUser.role})`,
-                badge: 'Session Active',
-                body: currentRole.workspaceDescription,
-                items: currentRole.permissions,
-              });
+              navigate('/dashboard');
             } else {
               openAuthModal();
             }
@@ -328,10 +325,7 @@ export default function HomePage() {
                       onChange={(e) => setRoleField(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                     >
-                      <option value="lead_scout">Lead Scout</option>
-                      <option value="club_coach">Club Coach</option>
-                      <option value="talent_director">Talent Director</option>
-                      <option value="player">Player</option>
+                      <option value="admin">Admin</option>
                     </select>
                   </div>
                 </>

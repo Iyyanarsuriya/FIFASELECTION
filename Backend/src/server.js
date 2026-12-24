@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDatabase } from './config/db.js';
+import { seedAdminUser } from './config/seedAdmin.js';
 import userRoutes from './routes/userRoutes.js';
 
 dotenv.config();
@@ -19,7 +20,8 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/users', userRoutes);
 
 connectDatabase()
-  .then(() => {
+  .then(async () => {
+    await seedAdminUser();
     console.log(`Connected to MySQL database: ${process.env.DB_NAME || 'fifaSelection'}`);
     app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);

@@ -11,7 +11,21 @@ function signToken(user) {
 
 export async function createUser(req, res) {
   try {
-    const { fullName, email, password, role, clubOrOrganization, country } = req.body;
+    const {
+      fullName,
+      email,
+      password,
+      role,
+      clubOrOrganization,
+      country,
+      surnameFirstNameDobKey,
+      surname,
+      firstName,
+      dateOfBirth,
+      countryOfBirth,
+      sex,
+      height,
+    } = req.body;
 
     if (!fullName || !email || !password) {
       return res.status(400).json({
@@ -31,6 +45,13 @@ export async function createUser(req, res) {
       role,
       clubOrOrganization,
       country,
+      surnameFirstNameDobKey,
+      surname,
+      firstName,
+      dateOfBirth,
+      countryOfBirth,
+      sex,
+      height,
     });
 
     return res.status(201).json({

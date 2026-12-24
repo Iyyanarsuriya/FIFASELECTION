@@ -9,3 +9,8 @@ export async function registerUser(payload) {
   const { data } = await axiosClient.post('/users/register', payload);
   return data;
 }
+
+export async function fetchUsers() {
+  const { data } = await axiosClient.get('/users');
+  return data;
+}
