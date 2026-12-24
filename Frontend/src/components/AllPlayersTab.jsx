@@ -4,6 +4,8 @@ import { Search, HeartPulse, Eye, X } from 'lucide-react';
 const MEDICAL_GROUPS = [
   {
     title: '1. Biometrics',
+    cardClass: 'bg-amber-50/80 border-amber-200',
+    titleClass: 'text-amber-800',
     fields: [
       { key: 'weight', label: 'Weight' },
       { key: 'bodyMassIndex', label: 'Body Mass Index' },
@@ -11,6 +13,8 @@ const MEDICAL_GROUPS = [
   },
   {
     title: '2. Body Composition',
+    cardClass: 'bg-orange-50/80 border-orange-200',
+    titleClass: 'text-orange-800',
     fields: [
       { key: 'fatMass', label: 'Fat Mass' },
       { key: 'fatFreeMass', label: 'Fat-Free Mass' },
@@ -21,6 +25,8 @@ const MEDICAL_GROUPS = [
   },
   {
     title: '3. Oximetry',
+    cardClass: 'bg-sky-50/80 border-sky-200',
+    titleClass: 'text-sky-800',
     fields: [
       { key: 'oxygenStructuring', label: 'Oxygen Structuring' },
       { key: 'bloodPressureIndex', label: 'Blood Pressure Index' },
@@ -34,6 +40,8 @@ const MEDICAL_GROUPS = [
   },
   {
     title: '4. Hydration',
+    cardClass: 'bg-cyan-50/80 border-cyan-200',
+    titleClass: 'text-cyan-800',
     fields: [
       { key: 'fatFreeHydration', label: 'Fat-Free Hydration' },
       { key: 'totalWater', label: 'Total Water' },
@@ -43,6 +51,8 @@ const MEDICAL_GROUPS = [
   },
   {
     title: '6. Metabolism',
+    cardClass: 'bg-violet-50/80 border-violet-200',
+    titleClass: 'text-violet-800',
     fields: [
       { key: 'basalMetabolism', label: 'Basal Metabolism' },
       { key: 'energyRequirements', label: 'Energy Requirements' },
@@ -52,6 +62,8 @@ const MEDICAL_GROUPS = [
   },
   {
     title: '7. Blood Pressure',
+    cardClass: 'bg-rose-50/80 border-rose-200',
+    titleClass: 'text-rose-800',
     fields: [
       { key: 'systolicPressure', label: 'Systolic Pressure' },
       { key: 'diastolicPressure', label: 'Diastolic Pressure' },
@@ -190,18 +202,18 @@ export default function AllPlayersTab({
           onClick={() => setViewingPlayer(null)}
         >
           <div
-            className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200/80">
+            <div className="bg-gradient-to-r from-[#05583D] to-[#0B6B46] text-white px-6 py-5 sm:px-7 rounded-t-3xl flex items-start justify-between gap-4">
               <div>
-                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] bg-emerald-50 px-2.5 py-0.5 rounded-full mb-1.5">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-slate-950 bg-amber-300 px-2.5 py-0.5 rounded-full mb-2">
                   Full Player Profile
                 </span>
-                <h3 className="text-xl font-bold text-slate-950">
+                <h3 className="text-xl font-bold text-white">
                   {viewingPlayer.surnameFirstNameDobKey}
                 </h3>
-                <p className="text-xs font-mono text-slate-500 mt-0.5">
+                <p className="text-xs font-mono text-emerald-100 mt-0.5">
                   ID No: {viewingPlayer.idNo}
                 </p>
               </div>
@@ -209,83 +221,83 @@ export default function AllPlayersTab({
               <button
                 type="button"
                 onClick={() => setViewingPlayer(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="mt-5 space-y-5">
+            <div className="p-6 sm:p-7 space-y-5">
               {/* Level 1: Candidate & Contact Data */}
-              <div className="border border-slate-200/80 rounded-2xl p-4 bg-[#F8FAF9]">
+              <div className="border border-emerald-200 rounded-2xl p-4 bg-gradient-to-br from-emerald-50/80 to-teal-50/50">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#0B6B46] mb-3">
                   Level 1 · Candidate &amp; Contact Data
                 </h4>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div>
-                    <span className="text-slate-500 block">Surname</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Surname</span>
                     <span className="font-semibold text-slate-900">{viewingPlayer.surname}</span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">First Name</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">First Name</span>
                     <span className="font-semibold text-slate-900">{viewingPlayer.firstName}</span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Date of Birth</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Date of Birth</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.dateOfBirth || '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Country of Birth</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Country of Birth</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.countryOfBirth || '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Sex</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Sex</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.sex || '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Height</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Height</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.height ? `${viewingPlayer.height} m` : '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Campaign Country</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Campaign Country</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.campaignCountry || '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Campaign Date</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Campaign Date</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.campaignDate || '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Email Address</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Email Address</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.emailAddress || '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Telephone</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Telephone</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.telephone || '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Postal Address</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Postal Address</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.postalAddress || '—'}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Creation/Update Date</span>
+                  <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                    <span className="text-slate-500 block text-[10px]">Creation/Update Date</span>
                     <span className="font-semibold text-slate-900">
                       {viewingPlayer.creationUpdateDate || '—'}
                     </span>
@@ -294,9 +306,9 @@ export default function AllPlayersTab({
               </div>
 
               {/* Level 2: Medical Campaign Data */}
-              <div className="border border-slate-200/80 rounded-2xl p-4 bg-[#FAFBFB]">
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#0B6B46]">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     Level 2 · Medical Campaign Data
                   </h4>
                   {!viewingMedical && (
@@ -316,23 +328,29 @@ export default function AllPlayersTab({
                 </div>
 
                 {!viewingMedical ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4">
                     No medical campaign measurements recorded for this player yet.
                   </p>
                 ) : (
                   <div className="space-y-3">
                     {MEDICAL_GROUPS.map((group) => (
-                      <div key={group.title} className="bg-white border border-slate-200/70 rounded-xl p-3">
-                        <div className="text-[11px] font-bold text-[#0B6B46] mb-2">
+                      <div
+                        key={group.title}
+                        className={`border rounded-2xl p-3.5 ${group.cardClass}`}
+                      >
+                        <div className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 ${group.titleClass}`}>
                           {group.title}
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                           {group.fields.map((f) => (
-                            <div key={f.key}>
+                            <div
+                              key={f.key}
+                              className="bg-white/90 border border-white rounded-xl px-3 py-2 shadow-2xs"
+                            >
                               <span className="text-slate-500 block text-[10px]">
                                 {f.label}
                               </span>
-                              <span className="font-semibold text-slate-900">
+                              <span className="font-bold text-slate-900">
                                 {viewingMedical[f.key] || '—'}
                               </span>
                             </div>
@@ -343,16 +361,16 @@ export default function AllPlayersTab({
                   </div>
                 )}
               </div>
-            </div>
 
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setViewingPlayer(null)}
-                className="bg-[#0C5F42] hover:bg-[#094D35] text-white text-sm font-semibold px-5 py-2 rounded-xl cursor-pointer"
-              >
-                Close
-              </button>
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setViewingPlayer(null)}
+                  className="bg-[#0C5F42] hover:bg-[#094D35] text-white text-sm font-semibold px-5 py-2 rounded-xl cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </div>
