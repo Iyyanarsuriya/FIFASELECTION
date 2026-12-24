@@ -63,8 +63,7 @@ export default function DashboardPage() {
   const [adminError, setAdminError] = useState('');
   const [adminSuccess, setAdminSuccess] = useState('');
 
-  // Player creation inline form state
-  const [showPlayerForm, setShowPlayerForm] = useState(true);
+  // Player creation state
   const [playerSurname, setPlayerSurname] = useState('');
   const [playerFirstName, setPlayerFirstName] = useState('');
   const [playerDob, setPlayerDob] = useState('');
@@ -124,7 +123,6 @@ export default function DashboardPage() {
     setPlayerSuccess('');
     setPlayerCreationDate(new Date().toISOString().slice(0, 10));
     setPlayerIdNo(generateIdNoPreview());
-    setShowPlayerForm(true);
   };
 
   const handleCreateAdmin = async (e) => {
@@ -457,23 +455,13 @@ export default function DashboardPage() {
             </>
           ) : activeTab === 'players' ? (
             <div className="space-y-6">
-              {showPlayerForm && (
-                <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-6 sm:p-8">
-                  <div className="flex items-start justify-between gap-4 mb-6">
-                    <div>
-                      <h2 className="text-xl font-bold text-slate-950">Create New Player</h2>
-                      <p className="text-sm text-slate-500 mt-1">
-                        Condensed Key, Creation Date, and ID No. are generated automatically.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowPlayerForm(false)}
-                      className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
+              <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-6 sm:p-8">
+                <div className="mb-6">
+                  <h2 className="text-xl font-bold text-slate-950">Create New Player</h2>
+                  <p className="text-sm text-slate-500 mt-1">
+                    Condensed Key, Creation Date, and ID No. are generated automatically.
+                  </p>
+                </div>
 
                   {playerError && (
                     <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
@@ -655,7 +643,6 @@ export default function DashboardPage() {
                     </div>
                   </form>
                 </div>
-              )}
 
               <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
@@ -665,17 +652,6 @@ export default function DashboardPage() {
                       {players.length} Players
                     </span>
                   </div>
-
-                  {!showPlayerForm && (
-                    <button
-                      type="button"
-                      onClick={openPlayerForm}
-                      aria-label="Add Player"
-                      className="inline-flex items-center justify-center w-9 h-9 bg-[#0C5F42] hover:bg-[#094D35] text-white rounded-xl shadow-sm transition-colors cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  )}
                 </div>
 
                 {playerSuccess && (
