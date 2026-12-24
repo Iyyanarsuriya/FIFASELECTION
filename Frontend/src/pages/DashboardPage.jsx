@@ -12,11 +12,14 @@ import {
   X,
   CheckCircle2,
   RotateCcw,
+  HeartPulse,
 } from 'lucide-react';
 import { BrandLogo } from '../components/Navbar';
 import { fetchUsers, registerUser } from '../api/authApi';
 import { fetchPlayers, createPlayer, updatePlayer } from '../api/playerApi';
+import { fetchMedicalCampaigns } from '../api/medicalApi';
 import SearchableCountrySelect from '../components/SearchableCountrySelect';
+import MedicalCampaignTab from '../components/MedicalCampaignTab';
 
 function formatDobKey(surname, firstName, isoDate) {
   if (!surname && !firstName) return '';
@@ -48,6 +51,8 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState([]);
   const [players, setPlayers] = useState([]);
+  const [medicalRecords, setMedicalRecords] = useState([]);
+  const [medicalSelectedPlayerId, setMedicalSelectedPlayerId] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -93,10 +98,11 @@ export default function DashboardPage() {
 
   const loadDashboardData = () => {
     setLoading(true);
-    Promise.all([fetchUsers(), fetchPlayers()])
-      .then(([userData, playerData]) => {
+    Promise.all([fetchUsers(), fetchPlayers(), fetchMedicalCampaigns()])
+      .then(([userData, playerData, medicalData]) => {
         setUsers(userData.users || []);
         setPlayers(playerData.players || []);
+        setMedicalRecords(medicalData.records || []);
         setError('');
       })
       .catch((err) => {
@@ -243,6 +249,8 @@ export default function DashboardPage() {
         telephone: playerTelephone.trim() || null,
         postalAddress: playerPostalAddress.trim() || null,
         creationUpdateDate: playerCreationDate || null,
+        campaignCountry: campaignCountry || null,
+        campaignDate: campaignDate || null,
         idNo: playerIdNo || null,
       };
 
@@ -254,6 +262,8 @@ export default function DashboardPage() {
         setPlayerSuccess(
           `Player "${res.player.surnameFirstNameDobKey}" created (ID: ${res.player.idNo}).`
         );
+        setMedicalSelectedPlayerId(res.player.id);
+        setActiveTab('medical');
       }
 
       setActionMode('create');
@@ -288,6 +298,7 @@ export default function DashboardPage() {
   const sidebarItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'players', label: 'Players', icon: Users },
+    { id: 'medical', label: 'Medical Campaign', icon: HeartPulse },
     { id: 'administrators', label: 'Administrators', icon: ShieldCheck },
   ];
 
@@ -406,6 +417,8 @@ export default function DashboardPage() {
                 ? 'Football Scouting Dashboard'
                 : activeTab === 'players'
                 ? 'Players'
+                : activeTab === 'medical'
+                ? 'Level 2 · Medical Campaign'
                 : 'Administrators'}
             </h1>
           </div>
@@ -800,6 +813,17 @@ export default function DashboardPage() {
                 {renderPlayersTable()}
               </div>
             </div>
+          ) : activeTab === 'medical' ? (
+            <MedicalCampaignTab
+              players={players}
+              records={medicalRecords}
+              loading={loading}
+              selectedPlayerId={medicalSelectedPlayerId}
+              onSelectPlayerId={setMedicalSelectedPlayerId}
+              defaultCampaignCountry={campaignCountry}
+              defaultCampaignDate={campaignDate}
+              onRefresh={loadDashboardData}
+            />
           ) : (
             <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">

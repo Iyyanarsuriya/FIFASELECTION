@@ -29,6 +29,8 @@ export async function createPlayer(req, res) {
       telephone,
       postalAddress,
       creationUpdateDate: customCreationDate,
+      campaignCountry,
+      campaignDate,
       idNo: customIdNo,
     } = req.body;
 
@@ -55,6 +57,8 @@ export async function createPlayer(req, res) {
       telephone: telephone?.trim() || null,
       postalAddress: postalAddress?.trim() || null,
       creationUpdateDate,
+      campaignCountry: campaignCountry?.trim() || null,
+      campaignDate: campaignDate || null,
       idNo,
     });
 
@@ -94,6 +98,8 @@ export async function updatePlayer(req, res) {
       telephone,
       postalAddress,
       creationUpdateDate,
+      campaignCountry,
+      campaignDate,
     } = req.body;
 
     const cleanSurname = (surname ?? player.surname).trim();
@@ -116,6 +122,9 @@ export async function updatePlayer(req, res) {
       postalAddress:
         postalAddress !== undefined ? postalAddress?.trim() || null : player.postalAddress,
       creationUpdateDate: creationUpdateDate || new Date().toISOString().slice(0, 10),
+      campaignCountry:
+        campaignCountry !== undefined ? campaignCountry?.trim() || null : player.campaignCountry,
+      campaignDate: campaignDate !== undefined ? campaignDate || null : player.campaignDate,
     });
 
     return res.status(200).json({ player });

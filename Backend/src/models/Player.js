@@ -53,6 +53,14 @@ const Player = sequelize.define(
       type: DataTypes.DATEONLY,
       allowNull: true,
     },
+    campaignCountry: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+    },
+    campaignDate: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
     idNo: {
       type: DataTypes.STRING(40),
       allowNull: false,
