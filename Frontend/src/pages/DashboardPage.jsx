@@ -200,6 +200,7 @@ export default function DashboardPage() {
           {activeTab === 'all-players' && (
             <AllPlayersTab
               players={players}
+              medicalRecords={medicalRecords}
               loading={loading}
               onOpenMedical={(playerId) => {
                 setMedicalSelectedPlayerId(playerId);
