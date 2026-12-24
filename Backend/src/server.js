@@ -2,7 +2,10 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDatabase } from './config/db.js';
+import './models/User.js';
+import './models/Player.js';
 import userRoutes from './routes/userRoutes.js';
+import playerRoutes from './routes/playerRoutes.js';
 
 dotenv.config();
 
@@ -17,6 +20,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/users', userRoutes);
+app.use('/api/players', playerRoutes);
 
 connectDatabase()
   .then(() => {

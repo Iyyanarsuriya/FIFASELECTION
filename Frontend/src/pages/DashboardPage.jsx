@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../components/Navbar';
 import { fetchUsers, registerUser } from '../api/authApi';
+import { fetchPlayers, createPlayer } from '../api/playerApi';
 
 function formatDobKey(surname, firstName, isoDate) {
   if (!surname || !firstName || !isoDate) return '';
@@ -35,32 +36,49 @@ export default function DashboardPage() {
 
   const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState([]);
+  const [players, setPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   // Administrator creation modal state
   const [adminModalOpen, setAdminModalOpen] = useState(false);
-  const [surname, setSurname] = useState('');
-  const [firstName, setFirstName] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState('');
-  const [countryOfBirth, setCountryOfBirth] = useState('');
-  const [sex, setSex] = useState('M');
-  const [height, setHeight] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState('');
-  const [createSuccess, setCreateSuccess] = useState('');
+  const [adminSurname, setAdminSurname] = useState('');
+  const [adminFirstName, setAdminFirstName] = useState('');
+  const [adminDob, setAdminDob] = useState('');
+  const [adminCountry, setAdminCountry] = useState('');
+  const [adminSex, setAdminSex] = useState('M');
+  const [adminHeight, setAdminHeight] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [creatingAdmin, setCreatingAdmin] = useState(false);
+  const [adminError, setAdminError] = useState('');
+  const [adminSuccess, setAdminSuccess] = useState('');
 
-  const loadUsers = () => {
+  // Player creation modal state
+  const [playerModalOpen, setPlayerModalOpen] = useState(false);
+  const [playerSurname, setPlayerSurname] = useState('');
+  const [playerFirstName, setPlayerFirstName] = useState('');
+  const [playerDob, setPlayerDob] = useState('');
+  const [playerCountry, setPlayerCountry] = useState('');
+  const [playerSex, setPlayerSex] = useState('M');
+  const [playerHeight, setPlayerHeight] = useState('');
+  const [playerEmail, setPlayerEmail] = useState('');
+  const [playerTelephone, setPlayerTelephone] = useState('');
+  const [playerPostalAddress, setPlayerPostalAddress] = useState('');
+  const [creatingPlayer, setCreatingPlayer] = useState(false);
+  const [playerError, setPlayerError] = useState('');
+  const [playerSuccess, setPlayerSuccess] = useState('');
+
+  const loadDashboardData = () => {
     setLoading(true);
-    fetchUsers()
-      .then((data) => {
-        setUsers(data.users || []);
+    Promise.all([fetchUsers(), fetchPlayers()])
+      .then(([userData, playerData]) => {
+        setUsers(userData.users || []);
+        setPlayers(playerData.players || []);
         setError('');
       })
       .catch((err) => {
-        setError(err.response?.data?.message || 'Unable to load administrators from backend.');
+        setError(err.response?.data?.message || 'Unable to load dashboard data from backend.');
       })
       .finally(() => {
         setLoading(false);
@@ -72,7 +90,7 @@ export default function DashboardPage() {
       navigate('/', { replace: true });
       return;
     }
-    loadUsers();
+    loadDashboardData();
   }, [authUser, navigate]);
 
   const handleLogout = () => {
@@ -82,56 +100,104 @@ export default function DashboardPage() {
   };
 
   const openAdminModal = () => {
-    setCreateError('');
-    setCreateSuccess('');
+    setAdminError('');
+    setAdminSuccess('');
     setAdminModalOpen(true);
+  };
+
+  const openPlayerModal = () => {
+    setPlayerError('');
+    setPlayerSuccess('');
+    setPlayerModalOpen(true);
   };
 
   const handleCreateAdmin = async (e) => {
     e.preventDefault();
-    setCreateError('');
-    setCreateSuccess('');
-    setCreating(true);
+    setAdminError('');
+    setAdminSuccess('');
+    setCreatingAdmin(true);
 
     try {
-      const fullName = `${firstName.trim()} ${surname.trim()}`.trim();
+      const fullName = `${adminFirstName.trim()} ${adminSurname.trim()}`.trim();
       const surnameFirstNameDobKey = formatDobKey(
-        surname.trim(),
-        firstName.trim(),
-        dateOfBirth
+        adminSurname.trim(),
+        adminFirstName.trim(),
+        adminDob
       );
 
       await registerUser({
         fullName,
-        email: email.trim(),
-        password,
+        email: adminEmail.trim(),
+        password: adminPassword,
         role: 'admin',
         surnameFirstNameDobKey,
-        surname: surname.trim(),
-        firstName: firstName.trim(),
-        dateOfBirth: dateOfBirth || null,
-        countryOfBirth: countryOfBirth.trim() || null,
-        sex,
-        height: height ? Number(height) : null,
+        surname: adminSurname.trim(),
+        firstName: adminFirstName.trim(),
+        dateOfBirth: adminDob || null,
+        countryOfBirth: adminCountry.trim() || null,
+        sex: adminSex,
+        height: adminHeight ? Number(adminHeight) : null,
       });
 
-      setCreateSuccess(`Administrator "${fullName}" created successfully.`);
-      setSurname('');
-      setFirstName('');
-      setDateOfBirth('');
-      setCountryOfBirth('');
-      setSex('M');
-      setHeight('');
-      setEmail('');
-      setPassword('');
+      setAdminSuccess(`Administrator "${fullName}" created successfully.`);
+      setAdminSurname('');
+      setAdminFirstName('');
+      setAdminDob('');
+      setAdminCountry('');
+      setAdminSex('M');
+      setAdminHeight('');
+      setAdminEmail('');
+      setAdminPassword('');
       setAdminModalOpen(false);
-      loadUsers();
+      loadDashboardData();
     } catch (err) {
-      setCreateError(
+      setAdminError(
         err.response?.data?.message || 'Failed to create administrator. Please check your inputs.'
       );
     } finally {
-      setCreating(false);
+      setCreatingAdmin(false);
+    }
+  };
+
+  const handleCreatePlayer = async (e) => {
+    e.preventDefault();
+    setPlayerError('');
+    setPlayerSuccess('');
+    setCreatingPlayer(true);
+
+    try {
+      const res = await createPlayer({
+        surname: playerSurname.trim(),
+        firstName: playerFirstName.trim(),
+        dateOfBirth: playerDob || null,
+        countryOfBirth: playerCountry.trim() || null,
+        sex: playerSex || null,
+        height: playerHeight ? Number(playerHeight) : null,
+        emailAddress: playerEmail.trim() || null,
+        telephone: playerTelephone.trim() || null,
+        postalAddress: playerPostalAddress.trim() || null,
+      });
+
+      setPlayerSuccess(
+        `Player "${res.player.surnameFirstNameDobKey}" created (ID: ${res.player.idNo}).`
+      );
+      setPlayerSurname('');
+      setPlayerFirstName('');
+      setPlayerDob('');
+      setPlayerCountry('');
+      setPlayerSex('M');
+      setPlayerHeight('');
+      setPlayerEmail('');
+      setPlayerTelephone('');
+      setPlayerPostalAddress('');
+      setPlayerModalOpen(false);
+      loadDashboardData();
+    } catch (err) {
+      setPlayerError(
+        err.response?.data?.message || 'Failed to create player. Please check your inputs.'
+      );
+    } finally {
+      setCreatingPlayer(false);
     }
   };
 
@@ -140,12 +206,69 @@ export default function DashboardPage() {
   }
 
   const adminProfiles = users.filter((u) => u.role === 'admin');
-  const playerProfiles = users.filter((u) => u.role !== 'admin');
 
   const sidebarItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'players', label: 'Players', icon: Users },
     { id: 'administrators', label: 'Administrators', icon: ShieldCheck },
   ];
+
+  const renderPlayersTable = () => {
+    if (loading) {
+      return <div className="p-8 text-center text-sm text-slate-500">Loading players...</div>;
+    }
+    if (players.length === 0) {
+      return (
+        <div className="p-8 text-center text-sm text-slate-500">
+          No players yet. Click <span className="font-semibold text-[#0B6B46]">+</span> to create a player.
+        </div>
+      );
+    }
+    return (
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th className="px-4 py-3.5 whitespace-nowrap">Condensed Key</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Surname</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">First Name</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Date of Birth</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Country of Birth</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Sex</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Height</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Email Address</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Telephone</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Postal Address</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Creation/Update Date</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">ID No.</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
+            {players.map((p) => (
+              <tr key={p.id} className="hover:bg-slate-50/60 transition-colors">
+                <td className="px-4 py-3.5 font-medium text-slate-900 whitespace-nowrap">
+                  {p.surnameFirstNameDobKey}
+                </td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.surname}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.firstName}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.dateOfBirth || '—'}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.countryOfBirth || '—'}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.sex || '—'}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.height || '—'}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.emailAddress || '—'}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.telephone || '—'}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.postalAddress || '—'}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">{p.creationUpdateDate || '—'}</td>
+                <td className="px-4 py-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">
+                  {p.idNo}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen flex bg-[#F8FAF9] text-slate-900">
@@ -170,8 +293,10 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => {
                   setActiveTab(item.id);
-                  setCreateError('');
-                  setCreateSuccess('');
+                  setAdminError('');
+                  setAdminSuccess('');
+                  setPlayerError('');
+                  setPlayerSuccess('');
                 }}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
                   active
@@ -210,7 +335,11 @@ export default function DashboardPage() {
         <header className="sticky top-0 z-30 h-[72px] bg-[#F8FAF9]/90 backdrop-blur-md border-b border-slate-200/70 px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-950">
-              {activeTab === 'overview' ? 'Football Scouting Dashboard' : 'Administrators'}
+              {activeTab === 'overview'
+                ? 'Football Scouting Dashboard'
+                : activeTab === 'players'
+                ? 'Players'
+                : 'Administrators'}
             </h1>
           </div>
 
@@ -248,6 +377,12 @@ export default function DashboardPage() {
         </header>
 
         <main className="flex-1 p-6 w-full">
+          {error && (
+            <div className="mb-6 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
+              {error}
+            </div>
+          )}
+
           {activeTab === 'overview' ? (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
@@ -256,9 +391,7 @@ export default function DashboardPage() {
                     <span>Player Profiles</span>
                     <Users className="w-4 h-4 text-[#0B6B46]" />
                   </div>
-                  <div className="mt-2 text-2xl font-bold text-slate-950">
-                    {playerProfiles.length}
-                  </div>
+                  <div className="mt-2 text-2xl font-bold text-slate-950">{players.length}</div>
                 </div>
 
                 <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm">
@@ -277,7 +410,7 @@ export default function DashboardPage() {
                     <Globe className="w-4 h-4 text-[#0B6B46]" />
                   </div>
                   <div className="mt-2 text-2xl font-bold text-slate-950">
-                    {new Set(playerProfiles.map((u) => u.countryOfBirth).filter(Boolean)).size}
+                    {new Set(players.map((p) => p.countryOfBirth).filter(Boolean)).size}
                   </div>
                 </div>
               </div>
@@ -285,58 +418,47 @@ export default function DashboardPage() {
               <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
                   <h2 className="text-base font-bold text-slate-950">Player Profiles</h2>
+                  <button
+                    type="button"
+                    onClick={openPlayerModal}
+                    aria-label="Add Player"
+                    className="inline-flex items-center justify-center w-9 h-9 bg-[#0C5F42] hover:bg-[#094D35] text-white rounded-xl shadow-sm transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
                 </div>
-
-                {error && (
-                  <div className="m-6 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
-                    {error}
-                  </div>
-                )}
-
-                {loading ? (
-                  <div className="p-8 text-center text-sm text-slate-500">Loading profiles...</div>
-                ) : playerProfiles.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-slate-500">
-                    No player profiles yet.
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                          <th className="px-5 py-3.5">Key</th>
-                          <th className="px-5 py-3.5">Surname</th>
-                          <th className="px-5 py-3.5">First Name</th>
-                          <th className="px-5 py-3.5">Date of Birth</th>
-                          <th className="px-5 py-3.5">Country of Birth</th>
-                          <th className="px-5 py-3.5">Sex</th>
-                          <th className="px-5 py-3.5">Height</th>
-                          <th className="px-5 py-3.5">Email</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
-                        {playerProfiles.map((u) => (
-                          <tr key={u.id} className="hover:bg-slate-50/60 transition-colors">
-                            <td className="px-5 py-3.5 font-medium text-slate-900 whitespace-nowrap">
-                              {u.surnameFirstNameDobKey || '—'}
-                            </td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">{u.surname || '—'}</td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">{u.firstName || '—'}</td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">{u.dateOfBirth || '—'}</td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">
-                              {u.countryOfBirth || '—'}
-                            </td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">{u.sex || '—'}</td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">{u.height || '—'}</td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">{u.email}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                {renderPlayersTable()}
               </div>
             </>
+          ) : activeTab === 'players' ? (
+            <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <h2 className="text-base font-bold text-slate-950">Players</h2>
+                  <span className="text-xs font-semibold text-[#0B6B46] bg-emerald-50 px-2.5 py-1 rounded-full">
+                    {players.length} Players
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={openPlayerModal}
+                  aria-label="Add Player"
+                  className="inline-flex items-center justify-center w-9 h-9 bg-[#0C5F42] hover:bg-[#094D35] text-white rounded-xl shadow-sm transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
+              {playerSuccess && (
+                <div className="mx-6 mt-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-medium text-[#0B6B46] flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{playerSuccess}</span>
+                </div>
+              )}
+
+              {renderPlayersTable()}
+            </div>
           ) : (
             <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
@@ -357,10 +479,10 @@ export default function DashboardPage() {
                 </button>
               </div>
 
-              {createSuccess && (
+              {adminSuccess && (
                 <div className="mx-6 mt-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-medium text-[#0B6B46] flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{createSuccess}</span>
+                  <span>{adminSuccess}</span>
                 </div>
               )}
 
@@ -419,6 +541,189 @@ export default function DashboardPage() {
         </main>
       </div>
 
+      {/* Create Player Modal */}
+      {playerModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPlayerModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-xl font-bold text-slate-950">Create New Player</h2>
+                <p className="text-sm text-slate-500 mt-1">
+                  Condensed Key, Creation Date, and ID No. are generated automatically.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPlayerModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {playerError && (
+              <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
+                {playerError}
+              </div>
+            )}
+
+            <form onSubmit={handleCreatePlayer} className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Surname
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={playerSurname}
+                    onChange={(e) => setPlayerSurname(e.target.value)}
+                    placeholder="BORA"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    First Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={playerFirstName}
+                    onChange={(e) => setPlayerFirstName(e.target.value)}
+                    placeholder="Yesilkaynak"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Date of Birth
+                  </label>
+                  <input
+                    type="date"
+                    value={playerDob}
+                    onChange={(e) => setPlayerDob(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Country of Birth
+                  </label>
+                  <input
+                    type="text"
+                    value={playerCountry}
+                    onChange={(e) => setPlayerCountry(e.target.value)}
+                    placeholder="Venezuela"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Sex
+                  </label>
+                  <select
+                    value={playerSex}
+                    onChange={(e) => setPlayerSex(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  >
+                    <option value="M">M</option>
+                    <option value="F">F</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Height (m)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.50"
+                    max="2.50"
+                    value={playerHeight}
+                    onChange={(e) => setPlayerHeight(e.target.value)}
+                    placeholder="1.75"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={playerEmail}
+                    onChange={(e) => setPlayerEmail(e.target.value)}
+                    placeholder="player@gmail.com"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Telephone
+                  </label>
+                  <input
+                    type="text"
+                    value={playerTelephone}
+                    onChange={(e) => setPlayerTelephone(e.target.value)}
+                    placeholder="(77) 414-6222"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Postal Address
+                  </label>
+                  <input
+                    type="text"
+                    value={playerPostalAddress}
+                    onChange={(e) => setPlayerPostalAddress(e.target.value)}
+                    placeholder="Street, City"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPlayerModalOpen(false)}
+                  className="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingPlayer}
+                  className="inline-flex items-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{creatingPlayer ? 'Saving...' : 'Create Player'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Create Administrator Modal */}
       {adminModalOpen && (
         <div
@@ -445,9 +750,9 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            {createError && (
+            {adminError && (
               <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
-                {createError}
+                {adminError}
               </div>
             )}
 
@@ -460,8 +765,8 @@ export default function DashboardPage() {
                   <input
                     type="text"
                     required
-                    value={surname}
-                    onChange={(e) => setSurname(e.target.value)}
+                    value={adminSurname}
+                    onChange={(e) => setAdminSurname(e.target.value)}
                     placeholder="BORA"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                   />
@@ -474,8 +779,8 @@ export default function DashboardPage() {
                   <input
                     type="text"
                     required
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    value={adminFirstName}
+                    onChange={(e) => setAdminFirstName(e.target.value)}
                     placeholder="Yesilkaynak"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                   />
@@ -490,8 +795,8 @@ export default function DashboardPage() {
                   <input
                     type="date"
                     required
-                    value={dateOfBirth}
-                    onChange={(e) => setDateOfBirth(e.target.value)}
+                    value={adminDob}
+                    onChange={(e) => setAdminDob(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                   />
                 </div>
@@ -503,8 +808,8 @@ export default function DashboardPage() {
                   <input
                     type="text"
                     required
-                    value={countryOfBirth}
-                    onChange={(e) => setCountryOfBirth(e.target.value)}
+                    value={adminCountry}
+                    onChange={(e) => setAdminCountry(e.target.value)}
                     placeholder="Venezuela"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                   />
@@ -515,8 +820,8 @@ export default function DashboardPage() {
                     Sex
                   </label>
                   <select
-                    value={sex}
-                    onChange={(e) => setSex(e.target.value)}
+                    value={adminSex}
+                    onChange={(e) => setAdminSex(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                   >
                     <option value="M">M</option>
@@ -536,8 +841,8 @@ export default function DashboardPage() {
                     min="1.00"
                     max="2.50"
                     required
-                    value={height}
-                    onChange={(e) => setHeight(e.target.value)}
+                    value={adminHeight}
+                    onChange={(e) => setAdminHeight(e.target.value)}
                     placeholder="1.75"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                   />
@@ -550,8 +855,8 @@ export default function DashboardPage() {
                   <input
                     type="email"
                     required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
                     placeholder="admin@worldsportsconnect.com"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                   />
@@ -564,8 +869,8 @@ export default function DashboardPage() {
                   <input
                     type="password"
                     required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
                     placeholder="••••••••"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                   />
@@ -582,11 +887,11 @@ export default function DashboardPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={creating}
+                  disabled={creatingAdmin}
                   className="inline-flex items-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>{creating ? 'Saving...' : 'Create Administrator'}</span>
+                  <span>{creatingAdmin ? 'Saving...' : 'Create Administrator'}</span>
                 </button>
               </div>
             </form>

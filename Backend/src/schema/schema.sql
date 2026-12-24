@@ -52,3 +52,21 @@ VALUES (
   1.75,
   1
 );
+
+CREATE TABLE IF NOT EXISTS `players` (
+  `id` CHAR(36) NOT NULL PRIMARY KEY,
+  `surnameFirstNameDobKey` VARCHAR(255) NOT NULL,
+  `surname` VARCHAR(100) NOT NULL,
+  `firstName` VARCHAR(100) NOT NULL,
+  `dateOfBirth` DATE NULL,
+  `countryOfBirth` VARCHAR(100) NULL,
+  `sex` VARCHAR(20) NULL,
+  `height` DECIMAL(4, 2) NULL,
+  `emailAddress` VARCHAR(180) NULL,
+  `telephone` VARCHAR(50) NULL,
+  `postalAddress` VARCHAR(255) NULL,
+  `creationUpdateDate` DATE NULL,
+  `idNo` VARCHAR(40) NOT NULL UNIQUE,
+  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
